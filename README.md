@@ -5,7 +5,6 @@ In this repository, I will be uploading the LeetCode problems I solve throughout
 <!---LeetCode Topics Start-->
 
 <!-- START_STATS -->
-
 ---
 
 ### My LeetCode Progress
