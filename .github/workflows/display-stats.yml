@@ -25,52 +25,61 @@ jobs:
       - name: Update README Matrix
         run: |
           python - << 'EOF'
-          import json
           import os
           import re
+          from urllib.parse import quote
 
-          stats_shas = {}
-          if os.path.exists('stats.json'):
-              try:
-                  with open('stats.json', 'r', encoding='utf-8') as f:
-                      raw = json.load(f)
-                  leetcode_obj = raw.get('leetcode', raw) if isinstance(raw, dict) else {}
-                  if isinstance(leetcode_obj, dict) and isinstance(leetcode_obj.get('shas'), dict):
-                      stats_shas = leetcode_obj['shas']
-              except Exception as e:
-                  print('Warning reading stats.json shas:', e)
+          KNOWN_TOPICS = [
+              'Array',
+              'Hash Table',
+              'Math',
+              'Two Pointers',
+              'String',
+              'Dynamic Programming',
+              'Recursion',
+              'Memoization',
+              'Bit Manipulation',
+              'Prefix Sum',
+              'Sliding Window',
+              'Binary Search',
+              'Sorting',
+              'Stack',
+              'Queue',
+              'Tree',
+              'Graph',
+              'Greedy',
+              'Backtracking',
+              'Simulation',
+          ]
 
-          def detect_difficulty(folder_name, folder_path):
-              entry = stats_shas.get(folder_name)
-              if isinstance(entry, dict):
-                  diff = str(entry.get('difficulty', '')).strip().lower()
-                  if diff in ('easy', 'medium', 'hard'):
-                      return diff
+          DIFF_RANK = {'easy': 1, 'medium': 2, 'hard': 3}
 
-              readme_path = os.path.join(folder_path, 'README.md')
-              if os.path.isfile(readme_path):
-                  with open(readme_path, 'r', encoding='utf-8', errors='ignore') as rf:
-                      content = rf.read()
-                  match = re.search(r'\b(Easy|Medium|Hard)\b', content, flags=re.IGNORECASE)
-                  if match:
-                      return match.group(1).lower()
-
+          def collect_folder_text(folder_path):
+              chunks = []
               for root, _, files in os.walk(folder_path):
-                  for fn in files:
-                      if fn.lower() == 'readme.md':
-                          continue
+                  for fn in sorted(files):
                       fpath = os.path.join(root, fn)
-                      with open(fpath, 'r', encoding='utf-8', errors='ignore') as sf:
-                          scontent = sf.read()
-                      match = re.search(r'\b(Easy|Medium|Hard)\b', scontent, flags=re.IGNORECASE)
-                      if match:
-                          return match.group(1).lower()
+                      with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
+                          chunks.append(f.read())
+              return '\n'.join(chunks)
 
-              return 'easy'
+          def detect_difficulty(text):
+              match = re.search(r'\b(Easy|Medium|Hard)\b', text, flags=re.IGNORECASE)
+              return match.group(1).lower() if match else 'easy'
+
+          def detect_topics(text):
+              found = []
+              for topic in KNOWN_TOPICS:
+                  pattern = r'(?<!\w)' + re.escape(topic) + r'(?!\w)'
+                  if re.search(pattern, text, flags=re.IGNORECASE):
+                      found.append(topic)
+              return found
 
           easy_cnt = 0
           medium_cnt = 0
           hard_cnt = 0
+          topic_folders = {t: [] for t in KNOWN_TOPICS}
+          untagged_folders = []
 
           problem_dirs = sorted(
               d for d in os.listdir('.')
@@ -78,7 +87,8 @@ jobs:
           )
 
           for folder in problem_dirs:
-              diff = detect_difficulty(folder, folder)
+              full_text = collect_folder_text(folder)
+              diff = detect_difficulty(full_text)
               if diff == 'easy':
                   easy_cnt += 1
               elif diff == 'medium':
@@ -86,8 +96,16 @@ jobs:
               elif diff == 'hard':
                   hard_cnt += 1
 
+              topics = detect_topics(full_text)
+              if not topics:
+                  untagged_folders.append(folder)
+              for t in topics:
+                  topic_folders[t].append(folder)
+
           total_cnt = easy_cnt + medium_cnt + hard_cnt
           print(f'Detected {total_cnt} folders -> Easy: {easy_cnt}, Medium: {medium_cnt}, Hard: {hard_cnt}')
+          if untagged_folders:
+              print('Folders with no matched topic tag:', ', '.join(untagged_folders))
 
           ui_card = (
               '\n---\n\n### My LeetCode Progress\n\n'
@@ -98,23 +116,54 @@ jobs:
               '---\n\n'
           )
 
+          topic_lines = ['\n### LeetCode Topics\n']
+          populated_topics = [t for t in KNOWN_TOPICS if topic_folders[t]]
+          if populated_topics:
+              for t in populated_topics:
+                  links = ', '.join(
+                      f'[{f}](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/{quote(f)})'
+                      for f in topic_folders[t]
+                  )
+                  topic_lines.append(f'- **{t}:** {links}')
+          else:
+              topic_lines.append('- _No topic tags detected in problem folders yet._')
+
+          if untagged_folders:
+              topic_lines.append(
+                  '\n> **Check tags:** ' + ', '.join(f'`{f}`' for f in untagged_folders)
+              )
+          topic_lines.append('')
+          topics_block = '\n'.join(topic_lines)
+
           with open('README.md', 'r', encoding='utf-8') as f:
               readme = f.read()
 
-          pattern = r'(<!-- START_STATS -->)(.*?)(<!-- END_STATS -->)'
-          if re.search(pattern, readme, flags=re.DOTALL):
-              new_readme = re.sub(
-                  pattern,
+          stats_pattern = r'(<!-- START_STATS -->)(.*?)(<!-- END_STATS -->)'
+          if re.search(stats_pattern, readme, flags=re.DOTALL):
+              readme = re.sub(
+                  stats_pattern,
                   lambda m: m.group(1) + ui_card + m.group(3),
                   readme,
                   count=1,
                   flags=re.DOTALL,
               )
           else:
-              new_readme = '<!-- START_STATS -->' + ui_card + '<!-- END_STATS -->\n\n' + readme
+              readme = '<!-- START_STATS -->' + ui_card + '<!-- END_STATS -->\n\n' + readme
+
+          topics_pattern = r'(<!-- START_TOPICS -->)(.*?)(<!-- END_TOPICS -->)'
+          if re.search(topics_pattern, readme, flags=re.DOTALL):
+              readme = re.sub(
+                  topics_pattern,
+                  lambda m: m.group(1) + topics_block + m.group(3),
+                  readme,
+                  count=1,
+                  flags=re.DOTALL,
+              )
+          else:
+              readme = readme.rstrip() + '\n\n<!-- START_TOPICS -->' + topics_block + '<!-- END_TOPICS -->\n'
 
           with open('README.md', 'w', encoding='utf-8') as f:
-              f.write(new_readme)
+              f.write(readme)
           EOF
 
       - name: Commit and Push Changes
