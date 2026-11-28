@@ -9,13 +9,13 @@ In this repository, I will be uploading the LeetCode problems I solve throughout
 
 ### My LeetCode Progress
 
-🟢 **Easy:** 4 solved
+🟢 **Easy:** 9 solved
 
-🟡 **Medium:** 1 solved
+🟡 **Medium:** 3 solved
 
 🔴 **Hard:** 0 solved
 
-🔵 **Total:** 5 solved
+🔵 **Total:** 12 solved
 
 ---
 
