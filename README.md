@@ -57,3 +57,13 @@ In this repository, I will be uploading the LeetCode problems I solve throughout
 | ------- |
 | [0509-fibonacci-number](https://github.com/JohnChristopher777/DSA_Leetcode/tree/master/0509-fibonacci-number) |
 <!---LeetCode Topics End-->
+
+<!-- START_TOPICS -->
+### LeetCode Topics
+
+- **Array:** [0001-two-sum](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0001-two-sum), [0026-remove-duplicates-from-sorted-array](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0026-remove-duplicates-from-sorted-array), [0136-single-number](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0136-single-number), [0189-rotate-array](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0189-rotate-array), [0283-move-zeroes](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0283-move-zeroes), [0485-max-consecutive-ones](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0485-max-consecutive-ones), [0560-subarray-sum-equals-k](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0560-subarray-sum-equals-k), [1752-check-if-array-is-sorted-and-rotated](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/1752-check-if-array-is-sorted-and-rotated)
+- **Math:** [0485-max-consecutive-ones](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0485-max-consecutive-ones)
+- **String:** [0009-palindrome-number](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0009-palindrome-number), [0125-valid-palindrome](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0125-valid-palindrome)
+
+> **Check tags:** `0007-reverse-integer`, `0509-fibonacci-number`
+<!-- END_TOPICS -->
