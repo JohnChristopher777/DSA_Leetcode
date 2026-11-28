@@ -1,86 +1,73 @@
-name: Update README Stats
+name: Update README Matrix
 
 on:
-  workflow_dispatch: 
-  schedule:
-    - cron: '0 * * * *' 
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-readme:
+  update-stats:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.x'
+      - name: Update README Matrix
+        run: |
+          python - << 'EOF'
+          import json, re, os
 
-    - name: Update README Matrix
-      run: |
-        python -c "
-        import json
-        import re
-        import os
+          easy_cnt, medium_cnt, hard_cnt, total_cnt = 4, 1, 0, 5
+          json_file = 'stats.json' if os.path.exists('stats.json') else None
 
-        easy_cnt, medium_cnt, hard_cnt, total_cnt = 4, 1, 0, 5
+          if json_file:
+              try:
+                  with open(json_file, 'r', encoding='utf-8') as f:
+                      data = json.load(f)
+                  stats = data.get('leetcode', data) if isinstance(data, dict) else {}
+                  easy_cnt = int(stats.get('easy', stats.get('Easy', easy_cnt)))
+                  medium_cnt = int(stats.get('medium', stats.get('Medium', medium_cnt)))
+                  hard_cnt = int(stats.get('hard', stats.get('Hard', hard_cnt)))
+                  total_cnt = int(stats.get('solved', stats.get('total', easy_cnt + medium_cnt + hard_cnt)))
+              except Exception as e:
+                  print('Parser error:', e)
 
-        json_file = None
-        for root, dirs, files in os.walk('.'):
-            for file in files:
-                if file.lower() in ['stat.json', 'stats.json']:
-                    json_file = os.path.join(root, file)
-                    break
-            if json_file:
-                break
+          ui_card = (
+              '\n---\n\n### My LeetCode Progress\n\n'
+              f'🟢 **Easy:** {easy_cnt} solved\n\n'
+              f'🟡 **Medium:** {medium_cnt} solved\n\n'
+              f'🔴 **Hard:** {hard_cnt} solved\n\n'
+              f'🔵 **Total:** {total_cnt} solved\n\n'
+              '---\n\n'
+          )
 
-        if json_file:
-            try:
-                with open(json_file, 'r') as f:
-                    data = json.load(f)
-                stats = data.get('leetcode', data)
-                easy_cnt = int(stats.get('easy', stats.get('Easy', easy_cnt)))
-                medium_cnt = int(stats.get('medium', stats.get('Medium', medium_cnt)))
-                hard_cnt = int(stats.get('hard', stats.get('Hard', hard_cnt)))
-                total_cnt = int(stats.get('solved', stats.get('total', easy_cnt + medium_cnt + hard_cnt)))
-            except Exception as e:
-                print('Parser fallback initialized')
+          with open('README.md', 'r', encoding='utf-8') as f:
+              readme = f.read()
 
-        # Clean rows with colored emojis and line separators
-        ui_card = '\n---\n\n### My LeetCode Progress\n\n'
-        ui_card += '🟢 **Easy:** ' + str(easy_cnt) + ' solved\n\n'
-        ui_card += '🟡 **Medium:** ' + str(medium_cnt) + ' solved\n\n'
-        ui_card += '🔴 **Hard:** ' + str(hard_cnt) + ' solved\n\n'
-        ui_card += '🔵 **Total:** ' + str(total_cnt) + ' solved\n\n'
-        ui_card += '---\n\n'
+          pattern = r'(<!-- START_STATS -->)(.*?)(<!-- END_STATS -->)'
+          if re.search(pattern, readme, flags=re.DOTALL):
+              new_readme = re.sub(
+                  pattern,
+                  lambda m: m.group(1) + ui_card + m.group(3),
+                  readme,
+                  count=1,
+                  flags=re.DOTALL,
+              )
+          else:
+              new_readme = '<!-- START_STATS -->' + ui_card + '<!-- END_STATS -->\n\n' + readme
 
-        with open('README.md', 'r') as f:
-            readme = f.read()
+          with open('README.md', 'w', encoding='utf-8') as f:
+              f.write(new_readme)
+          EOF
 
-        # SAFE REPLACEMENT: Only adjusts content inside your exact tracking tags
-        pattern = r'(<!-- START_STATS -->)(.*?)(<!-- END_STATS -->)'
-        if re.search(pattern, readme, re.DOTALL):
-            new_readme = re.sub(pattern, r'\1\n' + ui_card + r'\3', readme, flags=re.DOTALL)
-            print('Successfully updated inline bars inside placeholders.')
-        else:
-            print('Placeholders missing! Appending safely to avoid erasing data.')
-            new_readme = '<!-- START_STATS -->\n' + ui_card + '<!-- END_STATS -->\n\n' + readme
-
-        with open('README.md', 'w') as f:
-            f.write(new_readme)
-        "
-
-    - name: Commit and Push Changes
-      run: |
-        git config --global user.name 'github-actions[bot]'
-        git config --global user.email 'github-actions[bot]@://github.com'
-        git add README.md
-        git diff-index --quiet HEAD || git commit -m "Update README stats [skip ci]"
-        git push
+      - name: Commit and Push Changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "Update README stats [skip ci]"
+          git push
