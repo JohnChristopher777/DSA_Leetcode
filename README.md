@@ -11,11 +11,11 @@ In this repository, I will be uploading the LeetCode problems I solve throughout
 
 🟢 **Easy:** 11 solved
 
-🟡 **Medium:** 4 solved
+🟡 **Medium:** 5 solved
 
 🔴 **Hard:** 0 solved
 
-🔵 **Total:** 15 solved
+🔵 **Total:** 16 solved
 
 ---
 
@@ -65,5 +65,5 @@ In this repository, I will be uploading the LeetCode problems I solve throughout
 - **Math:** [0213-house-robber-ii](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0213-house-robber-ii), [0485-max-consecutive-ones](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0485-max-consecutive-ones)
 - **String:** [0009-palindrome-number](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0009-palindrome-number), [0125-valid-palindrome](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0125-valid-palindrome), [0242-valid-anagram](https://github.com/JohnChristopher777/DSA_Leetcode/tree/main/0242-valid-anagram)
 
-> **Check tags:** `0007-reverse-integer`, `0242-valid-anagram`, `0509-fibonacci-number`
+> **Check tags:** `0007-reverse-integer`, `0172-factorial-trailing-zeroes`, `0509-fibonacci-number`
 <!-- END_TOPICS -->
