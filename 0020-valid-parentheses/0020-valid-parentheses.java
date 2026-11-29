@@ -2,7 +2,9 @@ class Solution {
     public boolean isValid(String s) {
         Stack<Character> st =new Stack<>();
 
-        for(char ch: s.toCharArray()){
+        char[] arr = s.toCharArray();
+
+        for(char ch: arr){
             if(ch == '(' || ch == '[' || ch == '{'){
                 st.push(ch);
             }else{
@@ -18,7 +20,7 @@ class Solution {
                 return false;
             }
         }
-    }
+        }
         return st.isEmpty(); 
     }
 }
